@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кафедра КІТ — Інформаційний портал</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet" />
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/smoothness/jquery-ui.css" />
+
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <style>
+    /* 
+       CSS CUSTOM PROPERTIES
+     */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --clr-primary:   #1B3F8F;
+      --clr-primary-d: #0F2660;
+      --clr-accent:    #F59E0B;
+      --clr-accent-d:  #D97706;
+      --clr-bg:        #F5F7FA;
+      --clr-surface:   #FFFFFF;
+      --clr-border:    #E2E8F0;
+      --clr-text:      #1A202C;
+      --clr-muted:     #64748B;
+      --clr-news-tag:  #EEF2FF;
+      --clr-news-tag-t:#3730A3;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+      --shadow-md: 0 4px 16px rgba(0,0,0,.10);
+      --nav-h: 68px;
+      --font-head: 'Manrope', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      font-size: 15px;
+      color: var(--clr-text);
+      background: var(--clr-bg);
+      line-height: 1.7;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    button { cursor: pointer; border: none; background: none; font: inherit; }
+
+    /*  Flexbox utility — власний, доповнює Bootstrap */
+    .flex-center  { display: flex; align-items: center; justify-content: center; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; }
+    .flex-col     { display: flex; flex-direction: column; }
+    .flex-gap-sm  { gap: 8px; }
+    .flex-gap-md  { gap: 16px; }
+    .flex-gap-lg  { gap: 24px; }
+
+    /*  CSS Grid utility */
+    .grid-auto-fill-280 { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+    .grid-auto-fill-260 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .grid-auto-fill-220 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+    .grid-auto-fill-300 { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+    .grid-2col   { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+    .grid-about  { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+    .grid-footer { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; }
+
+    .sr-only { position: absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 800;
+      color: var(--clr-primary);
+      margin-bottom: 0.25rem;
+    }
+    .section-sub {
+      font-size: .9rem;
+      color: var(--clr-muted);
+      margin-bottom: 2rem;
+    }
+
+    /* 
+       NAV  (власна навігація + Bootstrap утиліти)
+     */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      height: var(--nav-h);
+      background: var(--clr-surface);
+      border-bottom: 1px solid var(--clr-border);
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo { display: flex; align-items: center; gap: 12px; }
+    .nav-logo-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: var(--clr-primary);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .nav-logo-icon svg { width: 24px; height: 24px; fill: #fff; }
+    .nav-logo-text strong { display: block; font-family: var(--font-head); font-weight: 800; font-size: .95rem; color: var(--clr-primary); line-height: 1.2; }
+    .nav-logo-text span   { font-size: .75rem; color: var(--clr-muted); }
+    .nav-links { display: flex; align-items: center; gap: 4px; list-style: none; }
+    .nav-links a {
+      padding: 6px 14px; border-radius: var(--radius-sm);
+      font-size: .875rem; font-weight: 500; color: var(--clr-muted);
+      transition: background .15s, color .15s;
+    }
+    .nav-links a:hover,
+    .nav-links a.active { background: var(--clr-news-tag); color: var(--clr-primary); }
+    .nav-burger {
+      display: none; width: 36px; height: 36px;
+      align-items: center; justify-content: center;
+      border-radius: var(--radius-sm); border: 1px solid var(--clr-border);
+    }
+    .nav-burger span,
+    .nav-burger span::before,
+    .nav-burger span::after {
+      display: block; width: 18px; height: 2px; background: var(--clr-text);
+    }
+    .nav-burger span { position: relative; }
+    .nav-burger span::before { content:''; position:absolute; top: -5px; left:0; }
+    .nav-burger span::after  { content:''; position:absolute; top:  5px; left:0; }
+    .nav-mobile {
+      display: none; position: fixed; top: var(--nav-h); left: 0; right: 0;
+      background: var(--clr-surface); border-bottom: 1px solid var(--clr-border);
+      padding: 12px 20px 20px; z-index: 999;
+    }
+    .nav-mobile.open { display: block; }
+    .nav-mobile a { display: block; padding: 10px 12px; border-radius: var(--radius-sm); font-weight: 500; color: var(--clr-muted); }
+    .nav-mobile a:hover { background: var(--clr-news-tag); color: var(--clr-primary); }
+
+    .page-body { padding-top: var(--nav-h); }
+
+    /* 
+       SLIDER
+    */
+    .slider { position: relative; overflow: hidden; height: clamp(320px, 55vw, 600px); background: var(--clr-primary); }
+    .slide  { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; }
+    .slide.active { opacity: 1; }
+    .slide-img { width: 100%; height: 100%; object-fit: cover; opacity: .35; }
+    .slide-content {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: clamp(24px, 5vw, 60px);
+      background: linear-gradient(to top, rgba(11,30,70,.85) 0%, transparent 100%);
+      color: #fff;
+    }
+    .slide-tag {
+      display: inline-block; background: var(--clr-accent); color: #fff;
+      font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 4px; margin-bottom: 10px;
+    }
+    .slide-content h2 {
+      font-family: var(--font-head); font-size: clamp(1.4rem, 3.5vw, 2.4rem);
+      font-weight: 800; line-height: 1.2; margin-bottom: 8px; max-width: 680px;
+    }
+    .slide-content p { font-size: .9rem; opacity: .85; max-width: 540px; }
+    .slider-dots { position: absolute; bottom: 18px; right: 24px; display: flex; gap: 7px; }
+    .slider-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.4); transition: background .2s, transform .2s; }
+    .slider-dot.active { background: var(--clr-accent); transform: scale(1.25); }
+    .slider-arrows { position: absolute; top: 50%; transform: translateY(-50%); width: 100%; display: flex; justify-content: space-between; padding: 0 16px; pointer-events: none; }
+    .slider-arrow {
+      pointer-events: all; width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; transition: background .15s; backdrop-filter: blur(4px);
+    }
+    .slider-arrow:hover { background: rgba(255,255,255,.32); }
+
+    /* 
+       NEWS CARDS
+     */
+    .news-section { padding: 60px 0; }
+    .news-card {
+      background: var(--clr-surface); border-radius: var(--radius-lg);
+      border: 1px solid var(--clr-border); overflow: hidden;
+      transition: box-shadow .2s, transform .2s;
+      display: flex; flex-direction: column;
+    }
+    .news-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
+    .news-card-img  { width: 100%; height: 180px; object-fit: cover; background: #e2e8f0; }
+    .news-card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+    .news-card-tag  { display: inline-block; background: var(--clr-news-tag); color: var(--clr-news-tag-t); font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; }
+    .news-card-title   { font-family: var(--font-head); font-size: .95rem; font-weight: 700; color: var(--clr-text); line-height: 1.4; margin-bottom: 6px; }
+    .news-card-excerpt { font-size: .82rem; color: var(--clr-muted); line-height: 1.5; margin-bottom: 12px; flex: 1; }
+    .news-card-meta    { display: flex; align-items: center; justify-content: space-between; font-size: .75rem; color: var(--clr-muted); }
+    .news-card-date    { display: flex; align-items: center; gap: 4px; }
+    .read-more-btn {
+      color: var(--clr-primary); font-weight: 600; font-size: .78rem;
+      background: none; border: none; cursor: pointer; padding: 0;
+      transition: color .15s; font-family: var(--font-body);
+    }
+    .read-more-btn:hover { color: var(--clr-accent-d); text-decoration: underline; }
+
+    /* 
+       NEWS MODAL  
+     */
+    .news-modal-backdrop {
+      position: fixed; inset: 0; z-index: 3000;
+      background: rgba(10,20,50,.72); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      animation: fadeIn .2s ease;
+    }
+    @keyframes fadeIn  { from{opacity:0}       to{opacity:1} }
+    @keyframes slideUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+    .news-modal {
+      background: var(--clr-surface); border-radius: var(--radius-lg);
+      width: 100%; max-width: 720px; max-height: 88vh; overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35); animation: slideUp .25s ease; position: relative;
+    }
+    .news-modal::-webkit-scrollbar { width: 6px; }
+    .news-modal::-webkit-scrollbar-thumb { background: var(--clr-border); border-radius: 3px; }
+    .news-modal-hero { position: relative; width: 100%; height: 260px; background: var(--clr-primary); }
+    .news-modal-hero img { width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+    .news-modal-hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(11,30,70,.9) 0%, rgba(11,30,70,.2) 100%);
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 28px 32px;
+    }
+    .news-modal-close {
+      position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25);
+      color: #fff; font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
+      transition: background .15s; z-index: 2;
+    }
+    .news-modal-close:hover { background: rgba(255,255,255,.28); }
+    .news-modal-tag {
+      display: inline-block; background: var(--clr-accent); color: #fff;
+      font-size: .68rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 4px; margin-bottom: 8px; width: fit-content;
+    }
+    .news-modal-hero-title { font-family: var(--font-head); font-weight: 800; font-size: clamp(1.1rem, 2.5vw, 1.5rem); color: #fff; line-height: 1.3; }
+    .news-modal-body { padding: 28px 32px 36px; }
+    .news-modal-meta { display: flex; align-items: center; gap: 16px; font-size: .78rem; color: var(--clr-muted); padding-bottom: 18px; border-bottom: 1px solid var(--clr-border); margin-bottom: 22px; }
+    .news-modal-meta span { display: flex; align-items: center; gap: 5px; }
+    .news-modal-content p { font-size: .93rem; color: #374151; line-height: 1.8; margin-bottom: 16px; }
+    .news-modal-content p:last-child { margin-bottom: 0; }
+    .news-modal-content .highlight-box {
+      background: var(--clr-news-tag); border-left: 4px solid var(--clr-primary);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 14px 18px;
+      margin: 20px 0; font-size: .88rem; color: var(--clr-primary-d); font-weight: 500; line-height: 1.65;
+    }
+    .news-modal-footer { padding: 16px 32px 24px; border-top: 1px solid var(--clr-border); display: flex; justify-content: flex-end; }
+    .btn-close-modal {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--clr-primary); color: #fff;
+      padding: 9px 22px; border-radius: var(--radius-sm);
+      font-size: .85rem; font-weight: 600; transition: background .15s; font-family: var(--font-body);
+    }
+    .btn-close-modal:hover { background: var(--clr-primary-d); }
+
+    /* 
+       ABOUT
+     */
+    .about-section { padding: 60px 0; }
+    .about-img-wrap { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-md); }
+    .about-img { width: 100%; height: 360px; object-fit: cover; }
+    .about-text h2 { font-family: var(--font-head); font-size: 1.6rem; font-weight: 800; color: var(--clr-primary); margin-bottom: 14px; }
+    .about-text p  { color: var(--clr-muted); margin-bottom: 14px; }
+    .stats-row  { display: flex; gap: 24px; margin-top: 28px; }
+    .stat-box   { text-align: center; }
+    .stat-num   { font-family: var(--font-head); font-size: 2rem; font-weight: 800; color: var(--clr-primary); line-height: 1; }
+    .stat-num span { color: var(--clr-accent); }
+    .stat-label { font-size: .78rem; color: var(--clr-muted); margin-top: 2px; }
+    .staff-card {
+      background: var(--clr-surface); border-radius: var(--radius-lg);
+      border: 1px solid var(--clr-border); padding: 24px 16px;
+      text-align: center; transition: box-shadow .2s;
+    }
+    .staff-card:hover { box-shadow: var(--shadow-md); }
+    .staff-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; margin: 0 auto 12px; border: 3px solid var(--clr-border); }
+    .staff-name { font-family: var(--font-head); font-weight: 700; font-size: .9rem; color: var(--clr-text); margin-bottom: 4px; }
+    .staff-role { font-size: .78rem; color: var(--clr-muted); }
+
+    /* 
+       GALLERY + jQuery UI Tabs
+     */
+    .gallery-section { padding: 60px 0; }
+    .gallery-item { border-radius: var(--radius-md); overflow: hidden; aspect-ratio: 4/3; cursor: pointer; position: relative; }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
+    .gallery-item:hover img { transform: scale(1.06); }
+    .gallery-overlay {
+      position: absolute; inset: 0; background: rgba(27,63,143,.55);
+      opacity: 0; transition: opacity .25s; display: flex; align-items: flex-end; padding: 16px;
+    }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+    .gallery-overlay p { color: #fff; font-size: .82rem; font-weight: 600; }
+    .lightbox {
+      position: fixed; inset: 0; z-index: 2000;
+      background: rgba(0,0,0,.85); display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lightbox img { max-width: 90vw; max-height: 85vh; border-radius: var(--radius-md); box-shadow: 0 8px 40px rgba(0,0,0,.6); }
+    .lightbox-close {
+      position: absolute; top: 20px; right: 24px; color: #fff; font-size: 1.8rem;
+      font-weight: 300; background: rgba(255,255,255,.12); width: 40px; height: 40px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* jQuery UI Tabs override */
+    #gallery-tabs .ui-tabs-nav {
+      background: transparent; border: none;
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; padding: 0;
+    }
+    #gallery-tabs .ui-tabs-nav li {
+      background: var(--clr-surface); border: 1.5px solid var(--clr-border);
+      border-radius: 999px; margin: 0;
+    }
+    #gallery-tabs .ui-tabs-nav li.ui-tabs-active {
+      background: var(--clr-primary); border-color: var(--clr-primary);
+    }
+    #gallery-tabs .ui-tabs-nav li a {
+      color: var(--clr-muted); font-size: .84rem; font-weight: 600; padding: 7px 18px;
+    }
+    #gallery-tabs .ui-tabs-nav li.ui-tabs-active a { color: #fff; }
+    #gallery-tabs .ui-tabs-panel { padding: 0; border: none; background: transparent; }
+    #gallery-tabs { background: transparent; border: none; padding: 0; }
+
+    /* 
+       CONTACTS  (Bootstrap форма)
+     */
+    .contacts-section { padding: 60px 0; }
+    .contact-form-card, .contact-info-card {
+      background: var(--clr-surface); border-radius: var(--radius-lg);
+      border: 1px solid var(--clr-border); padding: 32px;
+    }
+    .contact-form-card h3, .contact-info-card h3 {
+      font-family: var(--font-head); font-weight: 700; margin-bottom: 20px; color: var(--clr-primary);
+    }
+    /* Bootstrap override for brand colors */
+    .form-control:focus { border-color: var(--clr-primary); box-shadow: 0 0 0 .25rem rgba(27,63,143,.15); }
+    .btn-kit-primary {
+      background: var(--clr-primary); color: #fff; border: none;
+      padding: 10px 24px; border-radius: var(--radius-sm); font-size: .88rem; font-weight: 600;
+      transition: background .15s; font-family: var(--font-body);
+    }
+    .btn-kit-primary:hover { background: var(--clr-primary-d); color: #fff; }
+    .contact-info-item { display: flex; gap: 14px; margin-bottom: 20px; }
+    .contact-icon {
+      width: 38px; height: 38px; flex-shrink: 0; border-radius: var(--radius-sm);
+      background: var(--clr-news-tag); color: var(--clr-primary);
+      display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    }
+    .contact-label { font-size: .78rem; color: var(--clr-muted); }
+    .contact-value { font-size: .9rem; font-weight: 600; color: var(--clr-text); }
+    .map-wrap { margin-top: 28px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--clr-border); }
+
+    /* 
+       SPECIALTIES
+     */
+    .spec-section { padding: 60px 0; }
+    .spec-hero-banner {
+      background: linear-gradient(135deg, var(--clr-primary) 0%, var(--clr-primary-d) 100%);
+      border-radius: var(--radius-lg); padding: 40px 44px; margin-bottom: 40px;
+      display: flex; align-items: center; justify-content: space-between; gap: 24px;
+      position: relative; overflow: hidden;
+    }
+    .spec-hero-banner::after {
+      content:''; position:absolute; right:-40px; top:-40px;
+      width:260px; height:260px; border-radius:50%; background:rgba(255,255,255,.06); pointer-events:none;
+    }
+    .spec-hero-text h2 { font-family: var(--font-head); font-size: 1.6rem; font-weight: 800; color: #fff; margin-bottom: 8px; }
+    .spec-hero-text p  { font-size: .9rem; color: rgba(255,255,255,.78); max-width: 480px; }
+    .spec-hero-stats   { display: flex; gap: 28px; flex-shrink: 0; }
+    .spec-hero-stat-num { font-family: var(--font-head); font-size: 2rem; font-weight: 800; color: var(--clr-accent); line-height: 1; }
+    .spec-hero-stat-label { font-size: .72rem; color: rgba(255,255,255,.65); margin-top: 3px; }
+    .spec-filter-bar { display: flex; gap: 8px; margin-bottom: 32px; flex-wrap: wrap; }
+    .spec-filter-btn {
+      padding: 8px 20px; border-radius: 999px; font-size: .84rem; font-weight: 600;
+      border: 1.5px solid var(--clr-border); background: var(--clr-surface); color: var(--clr-muted);
+      transition: all .18s; font-family: var(--font-body);
+    }
+    .spec-filter-btn:hover  { border-color: var(--clr-primary); color: var(--clr-primary); }
+    .spec-filter-btn.active { background: var(--clr-primary); border-color: var(--clr-primary); color: #fff; box-shadow: 0 2px 8px rgba(27,63,143,.28); }
+    .spec-card { background: var(--clr-surface); border-radius: var(--radius-lg); border: 1px solid var(--clr-border); overflow: hidden; transition: box-shadow .2s, transform .2s; display: flex; flex-direction: column; }
+    .spec-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
+    .spec-card-top { padding: 24px 24px 18px; border-bottom: 1px solid var(--clr-border); position: relative; }
+    .spec-card-accent { position: absolute; top:0; left:0; right:0; height:4px; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+    .spec-card-code { display: inline-block; background: var(--clr-news-tag); color: var(--clr-news-tag-t); font-size: .68rem; font-weight: 700; letter-spacing: .06em; padding: 3px 9px; border-radius: 4px; margin-top: 8px; margin-bottom: 12px; }
+    .spec-card-icon  { font-size: 2rem; margin-bottom: 4px; display: block; }
+    .spec-card-title { font-family: var(--font-head); font-size: 1.05rem; font-weight: 800; color: var(--clr-text); line-height: 1.3; margin-bottom: 8px; }
+    .spec-card-desc  { font-size: .83rem; color: var(--clr-muted); line-height: 1.6; }
+    .spec-card-badges { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 24px; border-bottom: 1px solid var(--clr-border); }
+    .spec-badge { display: inline-flex; align-items: center; gap: 5px; font-size: .72rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--clr-border); color: var(--clr-text); background: var(--clr-bg); }
+    .spec-card-body { padding: 18px 24px; flex: 1; }
+    .spec-subjects-title { font-size: .75rem; font-weight: 700; color: var(--clr-muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+    .spec-subject-item { display: flex; align-items: center; gap: 8px; font-size: .82rem; color: var(--clr-text); margin-bottom: 5px; }
+    .spec-subject-item::before { content:''; width:6px; height:6px; border-radius:50%; background: var(--clr-primary); flex-shrink:0; }
+    .spec-card-footer { padding: 16px 24px; border-top: 1px solid var(--clr-border); background: var(--clr-bg); }
+    .spec-career-title { font-size: .72rem; font-weight: 700; color: var(--clr-muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+    .spec-career-text  { font-size: .8rem; color: var(--clr-text); line-height: 1.5; }
+    .spec-cta { text-align: center; background: var(--clr-surface); border-radius: var(--radius-lg); border: 1px solid var(--clr-border); padding: 40px 32px; margin-top: 40px; }
+    .spec-cta h3 { font-family: var(--font-head); font-size: 1.3rem; font-weight: 800; color: var(--clr-primary); margin-bottom: 8px; }
+    .spec-cta p  { font-size: .88rem; color: var(--clr-muted); margin-bottom: 20px; }
+    .spec-cta-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary-kit {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--clr-primary); color: #fff; padding: 10px 24px;
+      border-radius: var(--radius-sm); font-size: .88rem; font-weight: 600;
+      transition: background .15s; font-family: var(--font-body);
+    }
+    .btn-primary-kit:hover { background: var(--clr-primary-d); }
+    .btn-outline-kit {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1.5px solid var(--clr-primary); color: var(--clr-primary);
+      padding: 9px 22px; border-radius: var(--radius-sm); font-size: .88rem; font-weight: 600;
+      transition: background .15s, color .15s; font-family: var(--font-body);
+    }
+    .btn-outline-kit:hover { background: var(--clr-primary); color: #fff; }
+
+    /*
+       JQUERY UI ACCORDION  (Про кафедру)
+     */
+    #about-accordion { margin-top: 40px; }
+    #about-accordion .ui-accordion-header {
+      font-family: var(--font-head); font-weight: 700; font-size: .95rem;
+      background: var(--clr-surface); color: var(--clr-text);
+      border: 1px solid var(--clr-border); border-radius: var(--radius-sm);
+      padding: 14px 18px; margin-bottom: 6px;
+    }
+    #about-accordion .ui-accordion-header:hover { background: var(--clr-news-tag); color: var(--clr-primary); }
+    #about-accordion .ui-accordion-header-active { background: var(--clr-primary) !important; color: #fff !important; border-color: var(--clr-primary) !important; border-radius: var(--radius-sm) var(--radius-sm) 0 0 !important; }
+    #about-accordion .ui-accordion-content {
+      border: 1px solid var(--clr-border); border-top: none; background: var(--clr-surface);
+      padding: 18px 20px; font-size: .88rem; color: var(--clr-muted); line-height: 1.7;
+      border-radius: 0 0 var(--radius-sm) var(--radius-sm); margin-bottom: 6px;
+    }
+
+    /* 
+       JQUERY UI SLIDER  (фільтр новин)
+     */
+    .news-year-filter-wrap { margin-bottom: 28px; }
+    .news-year-filter-label { font-size: .82rem; font-weight: 600; color: var(--clr-muted); margin-bottom: 8px; }
+    .news-year-display { font-family: var(--font-head); font-weight: 800; font-size: 1.1rem; color: var(--clr-primary); display: inline-block; margin-left: 10px; }
+    #year-slider { margin-top: 10px; }
+    #year-slider .ui-slider-range { background: var(--clr-primary); }
+    #year-slider .ui-slider-handle { border-color: var(--clr-primary); background: #fff; }
+
+    /* 
+       JQUERY UI DATEPICKER  (контакти)
+   */
+    .datepicker-wrap { margin-top: 18px; }
+    .datepicker-wrap label { display: block; font-size: .82rem; font-weight: 600; color: var(--clr-text); margin-bottom: 6px; }
+    #appointment-date {
+      width: 100%; padding: 10px 14px; border: 1px solid var(--clr-border);
+      border-radius: var(--radius-sm); font: inherit; font-size: .88rem; color: var(--clr-text);
+      background: var(--clr-surface); outline: none; transition: border-color .15s;
+    }
+    #appointment-date:focus { border-color: var(--clr-primary); }
+    .ui-datepicker .ui-datepicker-header { background: var(--clr-primary); color: #fff; border: none; border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+    .ui-datepicker .ui-datepicker-title { color: #fff; }
+    .ui-datepicker .ui-datepicker-prev span, .ui-datepicker .ui-datepicker-next span { color: #fff; }
+    .ui-datepicker td .ui-state-active { background: var(--clr-primary); border-color: var(--clr-primary); }
+
+    /* 
+       FOOTER
+     */
+    .footer { background: var(--clr-primary-d); color: rgba(255,255,255,.8); padding: 48px 0 0; margin-top: 60px; }
+    .footer-brand p { font-size: .85rem; margin-top: 10px; opacity: .7; max-width: 280px; }
+    .footer-col h4 { font-family: var(--font-head); font-size: .85rem; font-weight: 700; color: #fff; margin-bottom: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 8px; }
+    .footer-col ul a { font-size: .83rem; opacity: .7; transition: opacity .15s; }
+    .footer-col ul a:hover { opacity: 1; }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,.1); padding: 16px 0; display: flex; align-items: center; justify-content: space-between; font-size: .78rem; opacity: .6; }
+
+    /* 
+        MEDIA QUERIES
+     */
+    @media (max-width: 992px) {
+      .grid-about  { grid-template-columns: 1fr; }
+      .about-img   { height: 240px; }
+      .grid-2col   { grid-template-columns: 1fr; }
+      .grid-footer { grid-template-columns: 1fr 1fr; }
+      .news-modal-hero { height: 200px; }
+      .news-modal-body   { padding: 20px 20px 28px; }
+      .news-modal-footer { padding: 12px 20px 20px; }
+      .news-modal-hero-overlay { padding: 20px; }
+      .spec-hero-banner { flex-direction: column; align-items: flex-start; padding: 28px; }
+      .spec-hero-stats  { gap: 20px; }
+    }
+    @media (max-width: 768px) {
+      .nav-links  { display: none; }
+      .nav-burger { display: flex; }
+      .slider     { height: 280px; }
+      .stats-row  { flex-wrap: wrap; gap: 16px; }
+      .grid-footer { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 4px; text-align: center; }
+      .news-modal-backdrop { padding: 12px; }
+      .news-modal-hero { height: 170px; }
+      .grid-auto-fill-280 { grid-template-columns: 1fr; }
+      .grid-auto-fill-220 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .grid-auto-fill-220 { grid-template-columns: 1fr; }
+      .grid-auto-fill-260 { grid-template-columns: 1fr; }
+      .spec-cta-btns { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- REACT APPLICATION -->
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ─── DATA ─── */
+const slides = [
+  { tag:"Навчання", title:"Сучасна освіта у сфері комп'ютерних технологій",  text:"Готуємо IT-фахівців, затребуваних ринком праці: розробники, дата-аналітики, системні інженери.", img:"https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1400&q=80" },
+  { tag:"Наука",    title:"Наукові дослідження та інновації",                  text:"Кафедра виконує держбюджетні та госпдоговірні науково-дослідні роботи у галузі ШІ та великих даних.", img:"https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1400&q=80" },
+  { tag:"Практика", title:"Стажування в провідних IT-компаніях",               text:"Партнерство з EPAM, GlobalLogic, SoftServe забезпечує студентам реальний досвід ще під час навчання.", img:"https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1400&q=80" },
+  { tag:"Вступ",    title:"Вступай на кафедру КІТ у 2025 році",               text:"Бюджетні та контрактні місця. Денна та заочна форма навчання. Бакалаврат і магістратура.", img:"https://images.unsplash.com/photo-1551836022-4c4c79ecde51?w=1400&q=80" }
+];
+
+const newsData = [
+  { id:1, tag:"Конференція", title:"Міжнародна конференція «AI & BigData 2025»", excerpt:"Студенти кафедри взяли участь у міжнародній конференції та посіли призові місця.", date:"12 червня 2025", year:2025, img:"https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&q=70", readTime:"4 хв", author:"Прес-служба кафедри", fullText:["З 9 по 11 червня 2025 року делегація кафедри КІТ взяла участь у Міжнародній науковій конференції «AI & BigData 2025», що відбулася у Варшавському технологічному університеті. Захід зібрав понад 400 учасників із 28 країн Європи, Азії та Північної Америки.","Студенти третього та четвертого курсів представили три науково-дослідні доповіді у секціях «Машинне навчання та нейронні мережі» та «Аналіз великих даних у медицині». Особливо виділилась робота студентки групи 401-КІ Марини Дяченко «Федеративне навчання для прогнозування захворювань», яка отримала відзнаку кращої студентської доповіді секції.","Команда проєкту «SmartGrid Analytics» у складі чотирьох студентів посіла ІІ місце у конкурсі інноваційних стартапів, вигравши грант у розмірі 5 000 євро на продовження розробки системи оптимізації енергоспоживання з використанням алгоритмів глибокого навчання.","За підсумками конференції було підписано меморандум про співпрацю між кафедрою КІТ та кафедрою інформаційних систем Варшавського технологічного університету, що відкриває можливість для академічного обміну студентами та спільних наукових публікацій.",{type:'highlight',text:'🏆 Результат: 2 призові місця, грант 5 000 євро, меморандум про міжнародне партнерство.'}] },
+  { id:2, tag:"Навчання", title:"Новий курс з Machine Learning від Google", excerpt:"На кафедрі запущено безкоштовний курс ML за підтримки Google Developer Groups Ukraine.", date:"5 червня 2025", year:2025, img:"https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=600&q=70", readTime:"3 хв", author:"Навчально-методичний відділ", fullText:["Починаючи з 1 вересня 2025 року на кафедрі КІТ стартує безкоштовний курс «Machine Learning: від теорії до продакшну», розроблений спільно з Google Developer Groups Ukraine. Курс розрахований на студентів старших курсів та випускників кафедри.","Навчальна програма охоплює 12 тижнів інтенсивного навчання: основи статистики та лінійної алгебри для ML, supervised та unsupervised навчання, нейронні мережі та глибоке навчання, практична робота з TensorFlow та PyTorch, розгортання моделей на хмарній платформі Google Cloud.","Лекції та практичні заняття проводитимуть діючі інженери з Google Ukraine, що гарантує актуальність матеріалу та знайомство з реальними кейсами індустрії. Учасники курсу отримають доступ до хмарних ресурсів Google Cloud вартістю 300 USD на кожного.","Для вступу на курс необхідно подати заявку до 31 серпня 2025 року та пройти відбіркове тестування з математики та основ програмування на Python. Кількість місць обмежена — 40 учасників.",{type:'highlight',text:'📅 Реєстрація відкрита до 31 серпня 2025 р. Зверніться до деканату або надішліть заявку на kit@university.edu.ua.'}] },
+  { id:3, tag:"Наука", title:"Захист дисертацій магістрантів 2025", excerpt:"Успішно захистили кваліфікаційні роботи 47 магістрів кафедри КІТ.", date:"28 травня 2025", year:2025, img:"https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=600&q=70", readTime:"3 хв", author:"Прес-служба кафедри", fullText:["26–27 травня 2025 року відбувся захист кваліфікаційних робіт магістрів кафедри комп'ютерних інформаційних технологій. Перед спеціалізованою вченою радою постали 47 здобувачів ступеня магістра.","Тематика робіт охоплювала широкий спектр актуальних напрямів: розробка систем рекомендацій, методи виявлення кіберзагроз, проєктування мікросервісних архітектур, дослідження у галузі комп'ютерного зору та NLP.","За результатами захисту 38 магістрантів отримали оцінку «відмінно», 8 — «добре» та 1 — «задовільно». Чотири роботи рекомендовано до публікації у фахових наукових виданнях.",{type:'highlight',text:'🎓 Вітаємо всіх 47 випускників із успішним захистом та отриманням ступеня магістра!'}] },
+  { id:4, tag:"Партнерство", title:"Підписання договору з EPAM Systems", excerpt:"Кафедра уклала стратегічне партнерство з EPAM для спільних наукових проєктів.", date:"20 травня 2025", year:2025, img:"https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=600&q=70", readTime:"3 хв", author:"Відділ міжнародних зв'язків", fullText:["19 травня 2025 року у конференц-залі університету відбулась урочиста церемонія підписання договору про стратегічне партнерство між кафедрою КІТ та міжнародною IT-компанією EPAM Systems.","Відповідно до умов договору, EPAM Systems зобов'язується щорічно надавати 10 оплачуваних місць для проходження виробничої практики студентами кафедри, організовувати гостьові лекції провідних спеціалістів компанії не менше одного разу на місяць.","Окремим напрямком співпраці стане розробка двох спільних навчальних курсів: «Enterprise Java Development» та «Cloud Architecture on AWS».",{type:'highlight',text:'🤝 10 оплачуваних стажувань щорічно + 2 нові курси + спільна наукова стаття у IEEE.'}] },
+  { id:5, tag:"Олімпіада", title:"Перемога на Всеукраїнській олімпіаді з програмування", excerpt:"Команда КІТ вибороло золото на олімпіаді з алгоритмічного програмування.", date:"14 травня 2025", year:2025, img:"https://images.unsplash.com/photo-1531482615713-2afd69097998?w=600&q=70", readTime:"2 хв", author:"Прес-служба кафедри", fullText:["12–13 травня 2025 року у КПІ ім. Ігоря Сікорського відбулась XXVIII Всеукраїнська студентська олімпіада з алгоритмічного програмування. У змаганнях взяли участь 64 команди з 31 університету.","Команда кафедри КІТ у складі Василя Ткаченка, Анни Борець та Михайла Семенченка вирішила 9 із 12 запропонованих задач за відведений час — 5 годин.","Переможці отримали золоті медалі та право представляти Україну на ICPC Central European Regional Contest у листопаді 2025 року.",{type:'highlight',text:'🥇 Перше місце серед 64 команд! Далі — ICPC Central European Regional Contest 2025.'}] },
+  { id:6, tag:"Захід", title:"День відкритих дверей — 2025", excerpt:"Понад 300 абітурієнтів відвідали кафедру під час дня відкритих дверей університету.", date:"7 травня 2025", year:2025, img:"https://images.unsplash.com/photo-1464582883107-8adf2dca8a9f?w=600&q=70", readTime:"3 хв", author:"Приймальна комісія", fullText:["6 травня 2025 року кафедра КІТ відкрила свої двері для майбутніх абітурієнтів. Цьогорічний День відкритих дверей зібрав рекордну кількість відвідувачів — понад 300 осіб.","Програма заходу включала презентацію спеціальностей, екскурсії лабораторіями, демонстрацію студентських проєктів та індивідуальні консультації.","Абітурієнти могли зареєструватися на пробне тестування з математики та програмування.",{type:'highlight',text:'📋 Вступна кампанія 2025: подача документів — з 1 по 22 липня. Бюджетних місць — 60.'}] },
+  { id:7, tag:"Публікація", title:"Стаття кафедри у Scopus-журналі", excerpt:"Викладачі кафедри опублікували роботу з квантових обчислень у журналі Q1.", date:"1 травня 2025", year:2025, img:"https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=600&q=70", readTime:"3 хв", author:"Наукова частина університету", fullText:["У квітні 2025 року у журналі «IEEE Transactions on Quantum Engineering» (Scopus Q1) опублікована стаття «Hybrid Quantum-Classical Algorithms for Combinatorial Optimization in Software Testing».","Авторами роботи виступили доцент Дмитро Лисенко та аспірант Богдан Коломієць. Дослідження скорочує час пошуку граничних умов у тестових наборах на 37% порівняно з класичними підходами.",{type:'highlight',text:'📰 Повний текст статті доступний на IEEE Xplore. DOI: 10.1109/TQE.2025.3201234'}] },
+  { id:8, tag:"Навчання", title:"Відкриття нової комп'ютерної лабораторії", excerpt:"Завдяки гранту ЄС відкрито лабораторію з топовим обладнанням для AI-досліджень.", date:"25 квітня 2026", year:2026, img:"https://images.unsplash.com/photo-1550439062-609e1531270e?w=600&q=70", readTime:"3 хв", author:"Адміністрація університету", fullText:["24 квітня 2026 року відбулося офіційне відкриття лабораторії штучного інтелекту та комп'ютерного зору кафедри КІТ, що стало можливим завдяки гранту програми Erasmus+ у розмірі 180 000 євро.","Лабораторія обладнана 20 робочими станціями на базі Intel Core i9 та NVIDIA RTX 4090, серверними стійками для хмарних обчислень та спеціалізованим обладнанням для комп'ютерного зору.",{type:'highlight',text:'🖥️ Ауд. 215-А. Графік роботи: Пн–Пт 9:00–18:00. Запис через кабінет студента.'}] },
+  { id:9, tag:"Захід", title:"Hackathon KIT-2025 зібрав 120 учасників", excerpt:"24-годинний хакатон залучив студентів із 6 університетів України.", date:"18 квітня 2025", year:2025, img:"https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=600&q=70", readTime:"4 хв", author:"Студентське самоврядування", fullText:["З 12 по 13 квітня 2025 року на базі кафедри КІТ пройшов хакатон Hackathon KIT-2025. 120 учасників — 30 команд — із 6 університетів України та іноземних партнерів.","Тема хакатону — «TechForGood». Переможцем стала команда «EcoSense» з проєктом системи моніторингу якості повітря на основі IoT. Головний приз — 30 000 гривень та менторство від GlobalLogic.",{type:'highlight',text:'🚀 Hackathon KIT-2026 вже у плануванні! Слідкуйте за анонсами у @kit_events.'}] },
+  { id:10, tag:"Партнерство", title:"Онлайн-візит представників Microsoft", excerpt:"Відбулась онлайн-зустріч з Microsoft Ukraine щодо впровадження Azure у навчальний процес.", date:"10 квітня 2026", year:2026, img:"https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?w=600&q=70", readTime:"3 хв", author:"Відділ міжнародних зв'язків", fullText:["9 квітня 2026 року відбулась онлайн-зустріч керівництва кафедри КІТ та технічних представників Microsoft Ukraine щодо приєднання до програми Microsoft Azure for Education.","Студенти та викладачі матимуть доступ до повного стека Azure-сервісів вартістю до 100 USD на місяць. Також обговорювалась серія воркшопів «Microsoft Azure Fundamentals» для підготовки до іспиту AZ-900.",{type:'highlight',text:'☁️ Результат: доступ до Azure для 200+ студентів + безкоштовні ваучери AZ-900 вже у вересні.'}] }
+];
+
+const galleryTabs = [
+  { label:"Усі", items:[0,1,2,3,4,5,6,7,8] },
+  { label:"Навчання", items:[0,1,6,7] },
+  { label:"Заходи",   items:[3,4,5,8] },
+  { label:"Лабораторії", items:[1,7] },
+];
+const galleryData = [
+  { id:1, src:"https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=800&q=75", label:"Захист магістерських робіт" },
+  { id:2, src:"https://images.unsplash.com/photo-1581093588401-fbb62a02f120?w=800&q=75", label:"Комп'ютерна лабораторія" },
+  { id:3, src:"https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&q=75", label:"Командна робота над проєктом" },
+  { id:4, src:"https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=75", label:"Міжнародна конференція" },
+  { id:5, src:"https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=800&q=75", label:"Hackathon KIT-2025" },
+  { id:6, src:"https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800&q=75", label:"Нагородження переможців олімпіади" },
+  { id:7, src:"https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&q=75", label:"Курс з Machine Learning" },
+  { id:8, src:"https://images.unsplash.com/photo-1550439062-609e1531270e?w=800&q=75", label:"Відкриття AI-лабораторії" },
+  { id:9, src:"https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&q=75", label:"Студентський проєктний день" }
+];
+const staffData = [
+  { name:"Проф. Олег Петренко",    role:"Завідувач кафедри, д.т.н.", img:"https://i.pravatar.cc/150?img=11" },
+  { name:"Доц. Наталія Коваль",    role:"Кандидат техн. наук",       img:"https://i.pravatar.cc/150?img=47" },
+  { name:"Доц. Сергій Іванов",     role:"Кандидат техн. наук",       img:"https://i.pravatar.cc/150?img=12" },
+  { name:"Ст. викл. Аліна Мороз",  role:"Старший викладач",          img:"https://i.pravatar.cc/150?img=48" },
+  { name:"Доц. Дмитро Лисенко",    role:"Кандидат фіз.-мат. наук",   img:"https://i.pravatar.cc/150?img=13" },
+  { name:"Викл. Тетяна Бойко",     role:"Викладач, аспірант",        img:"https://i.pravatar.cc/150?img=46" }
+];
+const specialtiesData = [
+  { id:1, code:"121",  name:"Інженерія програмного забезпечення", icon:"💻", accent:"#1B3F8F", degree:"bachelor", degreeLabel:"Бакалавр", duration:"4 роки", form:"Денна / Заочна", budget:25, contract:30, desc:"Підготовка фахівців з проєктування, розробки, тестування та супроводу програмних систем. Акцент на сучасних методологіях розробки, хмарних технологіях та командній роботі.", subjects:["Алгоритми та структури даних","Об'єктно-орієнтоване програмування","Веб-технології та фреймворки","Бази даних та SQL","DevOps і CI/CD практики","Тестування програмного забезпечення"], careers:"Розробник ПЗ, Full-Stack інженер, QA-інженер, DevOps-інженер." },
+  { id:2, code:"121М", name:"Інженерія програмного забезпечення", icon:"🎓", accent:"#1B3F8F", degree:"master",   degreeLabel:"Магістр",   duration:"1.5 роки", form:"Денна / Заочна", budget:10, contract:15, desc:"Поглиблена підготовка з архітектури корпоративних систем, управління проєктами та наукових досліджень.", subjects:["Архітектура програмних систем","Мікросервіси та хмарні платформи","Управління IT-проєктами (PMI/Agile)","Машинне навчання у розробці ПЗ","Безпека програмних систем","Методи наукових досліджень"], careers:"Архітектор ПЗ, Tech Lead, IT Project Manager, Solution Architect." },
+  { id:3, code:"122",  name:"Комп'ютерні науки", icon:"🧠", accent:"#4F46E5", degree:"bachelor", degreeLabel:"Бакалавр", duration:"4 роки", form:"Денна / Заочна", budget:20, contract:25, desc:"Фундаментальна підготовка з теорії обчислень, штучного інтелекту та аналізу даних.", subjects:["Теорія алгоритмів та обчислень","Штучний інтелект і машинне навчання","Комп'ютерна математика та статистика","Аналіз та візуалізація даних","Нейронні мережі та Deep Learning","Комп'ютерний зір та NLP"], careers:"Data Scientist, ML-інженер, AI-дослідник, аналітик даних." },
+  { id:4, code:"122М", name:"Комп'ютерні науки", icon:"🔬", accent:"#4F46E5", degree:"master",   degreeLabel:"Магістр",   duration:"1.5 роки", form:"Денна", budget:8, contract:10, desc:"Поглиблені дослідження у галузі ШІ, великих даних та квантових обчислень.", subjects:["Глибоке навчання та генеративні моделі","Великі дані та розподілені обчислення","Квантові алгоритми","Комп'ютерна лінгвістика","Наукові публікації та дослідження","Інтелектуальний аналіз даних"], careers:"Lead Data Scientist, AI Researcher, ML Architect, PhD-дослідник." },
+  { id:5, code:"123",  name:"Комп'ютерна інженерія", icon:"⚙️", accent:"#0D9488", degree:"bachelor", degreeLabel:"Бакалавр", duration:"4 роки", form:"Денна / Заочна", budget:20, contract:20, desc:"Підготовка інженерів, що поєднують знання апаратного та програмного забезпечення. IoT, кібербезпека, мережеві технології.", subjects:["Архітектура комп'ютерних систем","Вбудовані системи та мікроконтролери","Комп'ютерні мережі та протоколи","IoT та системи реального часу","Кібербезпека та захист інформації","FPGA та цифрова схемотехніка"], careers:"Embedded-інженер, мережевий інженер, спеціаліст з кібербезпеки." },
+  { id:6, code:"126",  name:"Інформаційні системи та технології", icon:"🗄️", accent:"#D97706", degree:"bachelor", degreeLabel:"Бакалавр", duration:"4 роки", form:"Денна / Заочна", budget:15, contract:25, desc:"Розробка та адміністрування корпоративних інформаційних систем, ERP, CRM та хмарних рішень для бізнесу.", subjects:["Проєктування інформаційних систем","Хмарні технології (AWS, Azure, GCP)","Корпоративні системи (ERP/CRM)","Бізнес-аналіз та UML-моделювання","Адміністрування баз даних","Управління IT-інфраструктурою"], careers:"Системний аналітик, бізнес-аналітик, хмарний інженер, BI-розробник." }
+];
+
+/* ─── NEWS MODAL ─── */
+function NewsModal({ article, onClose }) {
+  useEffect(() => {
+    const onKey = e => { if (e.key==='Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, []);
+  return (
+    <div className="news-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
+      <div className="news-modal" onClick={e=>e.stopPropagation()}>
+        <div className="news-modal-hero">
+          <img src={article.img} alt={article.title} />
+          <div className="news-modal-hero-overlay">
+            <span className="news-modal-tag">{article.tag}</span>
+            <h2 className="news-modal-hero-title">{article.title}</h2>
+          </div>
+          <button className="news-modal-close" onClick={onClose}>✕</button>
+        </div>
+        <div className="news-modal-body">
+          <div className="news-modal-meta">
+            <span>📅 {article.date}</span>
+            <span>⏱ {article.readTime} читання</span>
+            <span>✍️ {article.author}</span>
+          </div>
+          <div className="news-modal-content">
+            {article.fullText.map((block, i) =>
+              typeof block === 'string'
+                ? <p key={i}>{block}</p>
+                : block.type==='highlight'
+                  ? <div key={i} className="highlight-box">{block.text}</div>
+                  : null
+            )}
+          </div>
+        </div>
+        <div className="news-modal-footer">
+          <button className="btn-close-modal" onClick={onClose}>✕ Закрити</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── NEWS CARD ─── */
+function NewsCard({ article, onRead }) {
+  return (
+    <article className="news-card">
+      <img src={article.img} alt={article.title} className="news-card-img" loading="lazy" />
+      <div className="news-card-body">
+        <span className="news-card-tag">{article.tag}</span>
+        <h3 className="news-card-title">{article.title}</h3>
+        <p className="news-card-excerpt">{article.excerpt}</p>
+        <div className="news-card-meta">
+          <span className="news-card-date">📅 {article.date}</span>
+          <button className="read-more-btn" onClick={()=>onRead(article)}>Читати →</button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/* ─── SLIDER ─── */
+function Slider() {
+  const [idx, setIdx] = useState(0);
+  const timerRef = useRef(null);
+  const go = n => setIdx((n+slides.length)%slides.length);
+  useEffect(() => {
+    timerRef.current = setInterval(()=>setIdx(i=>(i+1)%slides.length), 5000);
+    return ()=>clearInterval(timerRef.current);
+  }, []);
+  return (
+    <div className="slider" role="region" aria-label="Слайдер новин">
+      {slides.map((s,i)=>(
+        <div key={i} className={`slide${i===idx?' active':''}`}>
+          <img src={s.img} alt={s.title} className="slide-img" />
+          <div className="slide-content">
+            <span className="slide-tag">{s.tag}</span>
+            <h2>{s.title}</h2>
+            <p>{s.text}</p>
+          </div>
+        </div>
+      ))}
+      <div className="slider-arrows">
+        <button className="slider-arrow" onClick={()=>go(idx-1)}>&#8249;</button>
+        <button className="slider-arrow" onClick={()=>go(idx+1)}>&#8250;</button>
+      </div>
+      <div className="slider-dots">
+        {slides.map((_,i)=>(
+          <button key={i} className={`slider-dot${i===idx?' active':''}`} onClick={()=>setIdx(i)} aria-label={`Слайд ${i+1}`} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ─── HOME PAGE ─── */
+function HomePage({ onRead }) {
+  const [yearFilter, setYearFilter] = useState(2025);
+
+  /*  jQuery UI Slider ініціалізація */
+  useEffect(() => {
+    if (window.$ && $.fn.slider) {
+      $('#year-slider').slider({
+        min: 2025, max: 2026, value: yearFilter, step: 1,
+        slide: (_, ui) => { setYearFilter(ui.value); $('#year-display').text(ui.value); }
+      });
+      $('#year-display').text(yearFilter);
+    }
+  }, []);
+
+  /*  jQuery: підсвічування картки при наведенні */
+  useEffect(() => {
+    $(document).off('mouseenter.newscard mouseleave.newscard');
+    $(document).on('mouseenter.newscard', '.news-card', function() {
+      $(this).find('.news-card-tag').animate({ opacity: 1, paddingLeft:'12px' }, 150);
+    }).on('mouseleave.newscard', '.news-card', function() {
+      $(this).find('.news-card-tag').animate({ paddingLeft:'8px' }, 150);
+    });
+  }, []);
+
+  const filtered = newsData.filter(n => n.year === yearFilter);
+
+  return (
+    <>
+      <Slider />
+      <section className="news-section" id="news-anchor">
+        <div className="container-xl px-4">
+          <h2 className="section-title">Останні новини</h2>
+          <p className="section-sub">Актуальні події кафедри комп'ютерних інформаційних технологій</p>
+
+          {/*  jQuery UI Slider — фільтр новин за роком */}
+          <div className="news-year-filter-wrap">
+            <span className="news-year-filter-label">Фільтр за роком:</span>
+            <span className="news-year-display" id="year-display">2025</span>
+            <div id="year-slider" style={{maxWidth:260, marginTop:8}}></div>
+          </div>
+
+          <div className="grid-auto-fill-280">
+            {filtered.map(n=>(
+              <NewsCard key={n.id} article={n} onRead={onRead} />
+            ))}
+            {filtered.length === 0 && (
+              <p className="text-muted fst-italic">Новин за цей рік не знайдено.</p>
+            )}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+/* ─── ABOUT PAGE  (jQuery UI Accordion) ─── */
+function AboutPage() {
+  useEffect(() => {
+    /*  jQuery UI Accordion для FAQ */
+    if (window.$ && $.fn.accordion) {
+      $('#about-accordion').accordion({
+        collapsible: true, active: 0, heightStyle: 'content',
+        animate: { duration: 300, easing: 'easeInOutQuad' }
+      });
+    }
+    /*  jQuery: анімація появи stat-box */
+    $('.stat-num').each(function() {
+      const $el = $(this).find('span').remove().end();
+      const target = parseInt($el.text());
+      const suffix = $(this).find('span').text() || '';
+      $el.text('0');
+      $({ count: 0 }).animate({ count: target }, {
+        duration: 1200, easing: 'swing',
+        step: function() { $el.html(Math.floor(this.count) + '<span>' + suffix + '</span>'); },
+        complete: function() { $el.html(target + '<span>' + suffix + '</span>'); }
+      });
+    });
+  }, []);
+
+  return (
+    <section className="about-section">
+      <div className="container-xl px-4">
+        <h2 className="section-title">Про кафедру</h2>
+        <p className="section-sub">Кафедра комп'ютерних інформаційних технологій — один з провідних осередків IT-освіти в Україні</p>
+        <div className="grid-about">
+          <div className="about-img-wrap">
+            <img className="about-img" src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&q=80" alt="Кафедра КІТ" />
+          </div>
+          <div className="about-text">
+            <h2>Понад 30 років IT-освіти</h2>
+            <p>Кафедра заснована у 1993 році та підготувала тисячі висококваліфікованих фахівців для IT-галузі України та світу. Наші випускники працюють у Google, Microsoft, EPAM, Luxoft та інших провідних компаніях.</p>
+            <p>Ми постійно оновлюємо навчальні програми відповідно до вимог ринку, впроваджуємо нові технології та методи навчання, залучаємо практиків із провідних компаній.</p>
+            <div className="stats-row">
+              {[{num:'47',sfx:'+',label:'Викладачів'},{num:'800',sfx:'+',label:'Студентів'},{num:'30',sfx:'+',label:'Партнерів'},{num:'95',sfx:'%',label:'Працевлаштування'}].map((s,i)=>(
+                <div key={i} className="stat-box">
+                  <div className="stat-num">{s.num}<span>{s.sfx}</span></div>
+                  <div className="stat-label">{s.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/*  jQuery UI Accordion */}
+        <h3 className="section-title" style={{marginTop:'56px', marginBottom:'8px'}}>Часті запитання</h3>
+        <p className="section-sub">Відповіді на найпоширеніші питання про кафедру</p>
+        <div id="about-accordion">
+          <h3>Коли заснована кафедра КІТ?</h3>
+          <div>Кафедра комп'ютерних інформаційних технологій заснована у 1993 році. За понад 30 років своєї діяльності вона підготувала тисячі IT-фахівців, які успішно працюють у провідних компаніях України та світу.</div>
+          <h3>Які форми навчання доступні?</h3>
+          <div>Кафедра пропонує денну та заочну форми навчання на рівнях бакалавра та магістра. Усі спеціальності доступні на бюджетній та контрактній основі. Детальну інформацію про місця можна знайти на сторінці «Спеціальності».</div>
+          <h3>Чи є можливість стажуватися під час навчання?</h3>
+          <div>Так! Завдяки партнерству з EPAM Systems, GlobalLogic, SoftServe та іншими компаніями студенти мають можливість проходити оплачувану виробничу практику вже з 3 курсу бакалаврату.</div>
+          <h3>Які наукові напрями розвиває кафедра?</h3>
+          <div>Основні наукові напрями: штучний інтелект та машинне навчання, великі дані та розподілені обчислення, квантові алгоритми, кібербезпека, комп'ютерний зір та обробка природної мови. Щороку публікуються статті у виданнях Scopus Q1.</div>
+          <h3>Як зв'язатися з приймальною комісією?</h3>
+          <div>Надіслати заявку можна на email kit@university.edu.ua або зателефонувати за номером +38 (044) 256-47-89. Приймальна комісія працює Пн–Пт, 9:00–17:00. Також можна відвідати нас особисто: вул. Університетська, 14, ауд. 312.</div>
+        </div>
+
+        <h3 className="section-title" style={{marginTop:'56px'}}>Науково-педагогічний колектив</h3>
+        <p className="section-sub">Досвідчені фахівці, що поєднують викладання з активною науковою діяльністю</p>
+        <div className="grid-auto-fill-220">
+          {staffData.map((s,i)=>(
+            <div key={i} className="staff-card">
+              <img src={s.img} alt={s.name} className="staff-avatar" />
+              <div className="staff-name">{s.name}</div>
+              <div className="staff-role">{s.role}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── GALLERY PAGE  (jQuery UI Tabs) ─── */
+function GalleryPage() {
+  const [lightbox, setLightbox] = useState(null);
+  useEffect(() => {
+    const onKey = e => { if (e.key==='Escape') setLightbox(null); };
+    window.addEventListener('keydown', onKey);
+    return ()=>window.removeEventListener('keydown', onKey);
+  }, []);
+
+  /*  jQuery UI Tabs ініціалізація */
+  useEffect(()=>{
+    if (window.$ && $.fn.tabs) {
+      $('#gallery-tabs').tabs({ animate: { duration: 250 } });
+    }
+  }, []);
+
+  return (
+    <section className="gallery-section">
+      <div className="container-xl px-4">
+        <h2 className="section-title">Галерея</h2>
+        <p className="section-sub">Фотохроніка подій, досягнень та повсякденного життя кафедри</p>
+
+        {/*  jQuery UI Tabs */}
+        <div id="gallery-tabs">
+          <ul>
+            <li><a href="#gtab-all">🖼 Усі</a></li>
+            <li><a href="#gtab-study">📚 Навчання</a></li>
+            <li><a href="#gtab-events">🎉 Заходи</a></li>
+            <li><a href="#gtab-labs">🖥 Лабораторії</a></li>
+          </ul>
+          <div id="gtab-all">
+            <div className="grid-auto-fill-260">
+              {galleryData.map(g=><GalleryItem key={g.id} g={g} onClick={()=>setLightbox(g)} />)}
+            </div>
+          </div>
+          <div id="gtab-study">
+            <div className="grid-auto-fill-260">
+              {[galleryData[0],galleryData[1],galleryData[6],galleryData[7]].map(g=><GalleryItem key={g.id} g={g} onClick={()=>setLightbox(g)} />)}
+            </div>
+          </div>
+          <div id="gtab-events">
+            <div className="grid-auto-fill-260">
+              {[galleryData[3],galleryData[4],galleryData[5],galleryData[8]].map(g=><GalleryItem key={g.id} g={g} onClick={()=>setLightbox(g)} />)}
+            </div>
+          </div>
+          <div id="gtab-labs">
+            <div className="grid-auto-fill-260">
+              {[galleryData[1],galleryData[7]].map(g=><GalleryItem key={g.id} g={g} onClick={()=>setLightbox(g)} />)}
+            </div>
+          </div>
+        </div>
+      </div>
+      {lightbox && (
+        <div className="lightbox" onClick={()=>setLightbox(null)} role="dialog">
+          <button className="lightbox-close">✕</button>
+          <img src={lightbox.src} alt={lightbox.label} onClick={e=>e.stopPropagation()} />
+        </div>
+      )}
+    </section>
+  );
+}
+function GalleryItem({ g, onClick }) {
+  return (
+    <div className="gallery-item" onClick={onClick} role="button" tabIndex={0} aria-label={g.label}>
+      <img src={g.src} alt={g.label} loading="lazy" />
+      <div className="gallery-overlay"><p>{g.label}</p></div>
+    </div>
+  );
+}
+
+/* ─── SPECIALTIES PAGE ─── */
+function SpecialtiesPage() {
+  const [filter, setFilter] = useState('all');
+  const filters = [
+    { key:'all',      label:'🎓 Усі спеціальності' },
+    { key:'bachelor', label:'📘 Бакалаврат' },
+    { key:'master',   label:'📗 Магістратура' },
+  ];
+  const visible = filter==='all' ? specialtiesData : specialtiesData.filter(s=>s.degree===filter);
+  const totalBudget = specialtiesData.filter(s=>s.degree==='bachelor').reduce((a,s)=>a+s.budget,0);
+
+  /*  jQuery: tooltip на картках спеціальностей */
+  useEffect(()=>{
+    if (window.$ && $.fn.tooltip) {
+      $('[data-bs-toggle="tooltip"]').tooltip();
+    }
+  }, [filter]);
+
+  return (
+    <section className="spec-section">
+      <div className="container-xl px-4">
+        <h2 className="section-title">Спеціальності кафедри</h2>
+        <p className="section-sub">Оберіть напрям підготовки — від бакалаврату до магістратури</p>
+        <div className="spec-hero-banner">
+          <div className="spec-hero-text">
+            <h2>Вступ 2025 — приймаємо заявки!</h2>
+            <p>Кафедра КІТ пропонує 6 освітніх програм за 3 спеціальностями. Бюджетні та контрактні місця, денна та заочна форма навчання.</p>
+          </div>
+          <div className="spec-hero-stats">
+            <div className="spec-hero-stat"><div className="spec-hero-stat-num">3</div><div className="spec-hero-stat-label">Спеціальності</div></div>
+            <div className="spec-hero-stat"><div className="spec-hero-stat-num">{totalBudget}</div><div className="spec-hero-stat-label">Бюджетних місць</div></div>
+            <div className="spec-hero-stat"><div className="spec-hero-stat-num">6</div><div className="spec-hero-stat-label">Програм</div></div>
+          </div>
+        </div>
+        <div className="spec-filter-bar">
+          {filters.map(f=>(
+            <button key={f.key} className={`spec-filter-btn${filter===f.key?' active':''}`} onClick={()=>setFilter(f.key)}>{f.label}</button>
+          ))}
+        </div>
+        <div className="grid-auto-fill-300">
+          {visible.map(s=>(
+            <div key={s.id} className="spec-card">
+              <div className="spec-card-top">
+                <div className="spec-card-accent" style={{background:s.accent}} />
+                <span className="spec-card-icon">{s.icon}</span>
+                <span className="spec-card-code">Спец. {s.code}</span>
+                <div className="spec-card-title">{s.name}</div>
+                <div className="spec-card-desc">{s.desc}</div>
+              </div>
+              <div className="spec-card-badges">
+                <span className="spec-badge">🎓 {s.degreeLabel}</span>
+                <span className="spec-badge">⏱ {s.duration}</span>
+                <span className="spec-badge">📅 {s.form}</span>
+                <span className="spec-badge" style={{color:'#065f46',borderColor:'#6ee7b7',background:'#ecfdf5'}}>🏛 Бюджет: {s.budget}</span>
+                <span className="spec-badge" style={{color:'#92400e',borderColor:'#fcd34d',background:'#fffbeb'}}>📄 Контракт: {s.contract}</span>
+              </div>
+              <div className="spec-card-body">
+                <div className="spec-subjects-title">Ключові дисципліни</div>
+                {s.subjects.map((sub,i)=><div key={i} className="spec-subject-item">{sub}</div>)}
+              </div>
+              <div className="spec-card-footer">
+                <div className="spec-career-title">💼 Кар'єрні перспективи</div>
+                <div className="spec-career-text">{s.careers}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="spec-cta">
+          <h3>Готовий вступати на кафедру КІТ?</h3>
+          <p>Подача документів — з 1 по 22 липня 2025 року.</p>
+          <div className="spec-cta-btns">
+            <button className="btn-primary-kit">📋 Подати заявку онлайн</button>
+            <button className="btn-outline-kit">📞 Замовити консультацію</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── CONTACTS PAGE  (Bootstrap форма + jQuery UI Datepicker) ─── */
+function ContactsPage() {
+  const [form, setForm] = useState({name:'',email:'',msg:''});
+  const [sent, setSent] = useState(false);
+  const handle = e => { e.preventDefault(); setSent(true); setForm({name:'',email:'',msg:''}); };
+
+  /*  jQuery UI Datepicker */
+  useEffect(()=>{
+    if (window.$ && $.fn.datepicker) {
+      $.datepicker.setDefaults($.datepicker.regional['uk'] || {});
+      $('#appointment-date').datepicker({
+        dateFormat: 'dd.mm.yy',
+        minDate: 0,
+        beforeShowDay: $.datepicker.noWeekends,
+        showAnim: 'slideDown'
+      });
+    }
+    /*  jQuery: fade-in форми */
+    $('.contact-form-card, .contact-info-card').hide().fadeIn(600);
+  }, []);
+
+  return (
+    <section className="contacts-section">
+      <div className="container-xl px-4">
+        <h2 className="section-title">Контакти</h2>
+        <p className="section-sub">Зв'яжіться з кафедрою — ми відповімо протягом одного робочого дня</p>
+
+        {/*  Bootstrap grid для контактів */}
+        <div className="row g-4">
+          <div className="col-lg-6">
+            <div className="contact-form-card">
+              <h3>Написати нам</h3>
+              {/*  Bootstrap форма */}
+              <form onSubmit={handle} noValidate>
+                <div className="mb-3">
+                  <label htmlFor="f-name" className="form-label fw-semibold" style={{fontSize:'.82rem'}}>Ваше ім'я</label>
+                  <input id="f-name" type="text" className="form-control" placeholder="Іван Іваненко" required
+                    value={form.name} onChange={e=>setForm({...form,name:e.target.value})} />
+                </div>
+                <div className="mb-3">
+                  <label htmlFor="f-email" className="form-label fw-semibold" style={{fontSize:'.82rem'}}>Email</label>
+                  <input id="f-email" type="email" className="form-control" placeholder="ivan@example.com" required
+                    value={form.email} onChange={e=>setForm({...form,email:e.target.value})} />
+                </div>
+                <div className="mb-3">
+                  <label htmlFor="f-msg" className="form-label fw-semibold" style={{fontSize:'.82rem'}}>Повідомлення</label>
+                  <textarea id="f-msg" className="form-control" rows="4" placeholder="Ваше питання або пропозиція..." required
+                    value={form.msg} onChange={e=>setForm({...form,msg:e.target.value})} />
+                </div>
+
+                {/*  jQuery UI Datepicker */}
+                <div className="datepicker-wrap mb-3">
+                  <label className="form-label fw-semibold" style={{fontSize:'.82rem'}}>Бажана дата зустрічі (необов'язково)</label>
+                  <input type="text" id="appointment-date" className="form-control" placeholder="оберіть дату" readOnly />
+                </div>
+
+                <button type="submit" className="btn-kit-primary btn w-100">Надіслати повідомлення ✈</button>
+                {sent && (
+                  <div className="alert alert-success mt-3" role="alert">
+                     Дякуємо! Ваше повідомлення отримано. Ми зв'яжемося з вами найближчим часом.
+                  </div>
+                )}
+              </form>
+            </div>
+          </div>
+
+          <div className="col-lg-6">
+            <div className="contact-info-card">
+              <h3>Реквізити кафедри</h3>
+              {[
+                {icon:"📍",label:"Адреса",value:"вул. Університетська, 14, корпус А, ауд. 312"},
+                {icon:"📞",label:"Телефон",value:"+38 (044) 256-47-89"},
+                {icon:"✉️",label:"Email",value:"kit@university.edu.ua"},
+                {icon:"🕐",label:"Години прийому",value:"Пн–Пт, 9:00–17:00"}
+              ].map((c,i)=>(
+                <div key={i} className="contact-info-item">
+                  <div className="contact-icon">{c.icon}</div>
+                  <div><div className="contact-label">{c.label}</div><div className="contact-value">{c.value}</div></div>
+                </div>
+              ))}
+
+              {/*  Bootstrap Alert для оголошення */}
+              <div className="alert alert-primary mt-3" role="alert" style={{fontSize:'.83rem'}}>
+                <strong>📢 Оголошення:</strong> Прийом відвідувачів у літній період — Пн, Ср, Пт з 10:00 до 14:00.
+              </div>
+
+              <div className="map-wrap">
+                <iframe title="Розташування кафедри КІТ" width="100%" height="240" style={{border:0}} loading="lazy" allowFullScreen
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2540.6!2d30.5238!3d50.4501!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40d4cf37b0b41a2b%3A0x6b!2z0JrQuNGX0LIsINGD0LsuINCl0YDQtdGJ0LDRgtC40LosIDE0!5e0!3m2!1suk!2sua!4v1718000000000" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── NAV ─── */
+const NAV_ITEMS = [
+  {id:'home',label:'Головна'}, {id:'about',label:'Про сайт'},
+  {id:'gallery',label:'Галерея'}, {id:'specialties',label:'Спеціальності'},
+  {id:'contacts',label:'Контакти'}
+];
+function Nav({ page, setPage, mobileOpen, setMobileOpen }) {
+  return (
+    <>
+      <nav className="nav" role="navigation" aria-label="Головна навігація">
+        <div className="container-xl px-4 nav-inner">
+          <a href="#" className="nav-logo" onClick={e=>{e.preventDefault();setPage('home');}}>
+            <div className="nav-logo-icon">
+              <svg viewBox="0 0 24 24"><path d="M4 3h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v10h14V5H5zm-2 13h18v2H3v-2z"/></svg>
+            </div>
+            <div className="nav-logo-text">
+              <strong>Кафедра КІТ</strong>
+              <span>Комп'ютерні інформаційні технології</span>
+            </div>
+          </a>
+          <ul className="nav-links">
+            {NAV_ITEMS.map(item=>(
+              <li key={item.id}>
+                <a href="#" className={page===item.id?'active':''} onClick={e=>{e.preventDefault();setPage(item.id);}}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <button className="nav-burger" aria-label="Відкрити меню" onClick={()=>setMobileOpen(o=>!o)}>
+            <span></span>
+          </button>
+        </div>
+      </nav>
+      <div className={`nav-mobile${mobileOpen?' open':''}`}>
+        {NAV_ITEMS.map(item=>(
+          <a key={item.id} href="#" onClick={e=>{e.preventDefault();setPage(item.id);setMobileOpen(false);}}>
+            {item.label}
+          </a>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/* ─── FOOTER ─── */
+function Footer({ setPage }) {
+  return (
+    <footer className="footer">
+      <div className="container-xl px-4">
+        <div className="grid-footer pb-4">
+          <div className="footer-brand">
+            <div style={{fontFamily:'var(--font-head)',fontWeight:800,fontSize:'1.1rem',color:'#fff'}}>Кафедра КІТ</div>
+            <p>Кафедра комп'ютерних інформаційних технологій — провідний осередок підготовки IT-фахівців з 1993 року.</p>
+          </div>
+          <div className="footer-col">
+            <h4>Навігація</h4>
+            <ul>
+              {NAV_ITEMS.map(item=>(
+                <li key={item.id}><a href="#" onClick={e=>{e.preventDefault();setPage(item.id);window.scrollTo(0,0);}}>{item.label}</a></li>
+              ))}
+            </ul>
+          </div>
+          <div className="footer-col">
+            <h4>Контакти</h4>
+            <ul>
+              <li><a href="mailto:kit@university.edu.ua">kit@university.edu.ua</a></li>
+              <li><a href="tel:+380442564789">+38 (044) 256-47-89</a></li>
+              <li><span style={{opacity:.7}}>вул. Університетська, 14</span></li>
+              <li><span style={{opacity:.7}}>Пн–Пт, 9:00–17:00</span></li>
+            </ul>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© 2026 Кафедра КІТ. Всі права захищені.</span>
+          <span>Розроблено в рамках курсової роботи · Веб-програмування та веб-дизайн</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ─── APP ─── */
+function App() {
+  const [page, setPage] = useState('home');
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeArticle, setActiveArticle] = useState(null);
+  const changePage = p => { setPage(p); setMobileOpen(false); window.scrollTo({top:0,behavior:'smooth'}); };
+
+  /*  jQuery: підсвічування активного пункту навігації */
+  useEffect(()=>{
+    if (window.$) {
+      $('.nav-links a').removeClass('active');
+      $(`.nav-links a[data-page="${page}"]`).addClass('active');
+    }
+  }, [page]);
+
+  const pageMap = {
+    home:        <HomePage onRead={setActiveArticle} />,
+    about:       <AboutPage />,
+    gallery:     <GalleryPage />,
+    specialties: <SpecialtiesPage />,
+    contacts:    <ContactsPage />
+  };
+  return (
+    <>
+      <Nav page={page} setPage={changePage} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
+      <main className="page-body">{pageMap[page]}</main>
+      <Footer setPage={changePage} />
+      {activeArticle && <NewsModal article={activeArticle} onClose={()=>setActiveArticle(null)} />}
+    </>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
